@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ley de Hooke - Calculadora Interactiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .calculator-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .formula-box h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .formula-box p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .unit {
+            background: #667eea;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .visualization-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .spring-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            height: 500px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spring-visual {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 30px;
+        }
+
+        .ceiling {
+            width: 200px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .spring {
+            width: 40px;
+            height: 150px;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 8px,
+                #667eea 8px,
+                #667eea 10px
+            );
+            border-left: 3px solid #667eea;
+            border-right: 3px solid #667eea;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+
+        .mass {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .arrow {
+            position: absolute;
+            right: -80px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .arrow::after {
+            content: '→';
+            font-size: 2em;
+        }
+
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .info-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Ley de Hooke</h1>
+            <p>Calculadora Interactiva de Fuerza Elástica</p>
+        </div>
+
+        <div class="content">
+            <div class="calculator-section">
+                <div class="formula-box">
+                    <h3>F = k × x</h3>
+                    <p>Fuerza = Constante elástica × Elongación</p>
+                </div>
+
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="calcForce" name="calcType" value="force" checked>
+                        <label for="calcForce">Calcular F</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="calcK" name="calcType" value="k">
+                        <label for="calcK">Calcular k</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="calcX" name="calcType" value="x">
+                        <label for="calcX">Calcular x</label>
+                    </div>
+                </div>
+
+                <div class="input-group" id="forceGroup">
+                    <label>Fuerza (F)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="force" step="0.01">
+                        <span class="unit">N</span>
+                    </div>
+                </div>
+
+                <div class="input-group" id="kGroup">
+                    <label>Constante elástica (k)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="k" step="0.01">
+                        <span class="unit">N/m</span>
+                    </div>
+                </div>
+
+                <div class="input-group" id="xGroup">
+                    <label>Elongación (x)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="x" step="0.01">
+                        <span class="unit">m</span>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculate()">Calcular</button>
+
+                <div class="result-box" id="resultBox">
+                    <h3>Resultado:</h3>
+                    <div class="result-value" id="resultValue"></div>
+                    <p id="resultDescription"></p>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <div class="spring-container">
+                    <div class="spring-visual">
+                        <div class="ceiling"></div>
+                        <div class="spring" id="springVisual"></div>
+                        <div class="mass" id="massVisual">
+                            <span id="massLabel">Masa</span>
+                            <div class="arrow" id="forceArrow" style="display: none;">
+                                <span id="forceLabel">F</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <h3>📊 Datos del Sistema</h3>
+                    <div class="info-item">
+                        <span class="info-label">Fuerza aplicada:</span>
+                        <span class="info-value" id="displayForce">-- N</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Constante k:</span>
+                        <span class="info-value" id="displayK">-- N/m</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Elongación:</span>
+                        <span class="info-value" id="displayX">-- m</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Energía potencial:</span>
+                        <span class="info-value" id="displayEnergy">-- J</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let calcData = {
+            force: null,
+            k: null,
+            x: null
+        };
+
+        document.querySelectorAll('input[name="calcType"]').forEach(radio => {
+            radio.addEventListener('change', updateInputStates);
+        });
+
+        function updateInputStates() {
+            const calcType = document.querySelector('input[name="calcType"]:checked').value;
+            
+            document.getElementById('force').disabled = calcType === 'force';
+            document.getElementById('k').disabled = calcType === 'k';
+            document.getElementById('x').disabled = calcType === 'x';
+
+            if (calcType === 'force') {
+                document.getElementById('force').value = '';
+            } else if (calcType === 'k') {
+                document.getElementById('k').value = '';
+            } else if (calcType === 'x') {
+                document.getElementById('x').value = '';
+            }
+        }
+
+        function calculate() {
+            const calcType = document.querySelector('input[name="calcType"]:checked').value;
+            const force = parseFloat(document.getElementById('force').value);
+            const k = parseFloat(document.getElementById('k').value);
+            const x = parseFloat(document.getElementById('x').value);
+
+            let result, resultText, resultDesc;
+
+            if (calcType === 'force') {
+                if (isNaN(k) || isNaN(x)) {
+                    alert('Por favor, ingresa los valores de k y x');
+                    return;
+                }
+                result = k * x;
+                resultText = `${result.toFixed(2)} N`;
+                resultDesc = 'La fuerza elástica aplicada es:';
+                calcData = { force: result, k, x };
+            } else if (calcType === 'k') {
+                if (isNaN(force) || isNaN(x) || x === 0) {
+                    alert('Por favor, ingresa valores válidos de F y x (x ≠ 0)');
+                    return;
+                }
+                result = force / x;
+                resultText = `${result.toFixed(2)} N/m`;
+                resultDesc = 'La constante elástica es:';
+                calcData = { force, k: result, x };
+            } else if (calcType === 'x') {
+                if (isNaN(force) || isNaN(k) || k === 0) {
+                    alert('Por favor, ingresa valores válidos de F y k (k ≠ 0)');
+                    return;
+                }
+                result = force / k;
+                resultText = `${result.toFixed(2)} m`;
+                resultDesc = 'La elongación del resorte es:';
+                calcData = { force, k, x: result };
+            }
+
+            document.getElementById('resultValue').textContent = resultText;
+            document.getElementById('resultDescription').textContent = resultDesc;
+            document.getElementById('resultBox').classList.add('show');
+
+            updateVisualization();
+            updateInfoPanel();
+        }
+
+        function updateVisualization() {
+            const { x } = calcData;
+            const spring = document.getElementById('springVisual');
+            const forceArrow = document.getElementById('forceArrow');
+            
+            const baseHeight = 150;
+            const maxElongation = 0.5;
+            const elongationFactor = Math.min(Math.abs(x) / maxElongation, 1);
+            const newHeight = baseHeight + (elongationFactor * 200);
+            
+            spring.style.height = `${newHeight}px`;
+            forceArrow.style.display = 'flex';
+            document.getElementById('forceLabel').textContent = `F = ${calcData.force.toFixed(2)} N`;
+        }
+
+        function updateInfoPanel() {
+            const { force, k, x } = calcData;
+            const energy = 0.5 * k * x * x;
+
+            document.getElementById('displayForce').textContent = `${force.toFixed(2)} N`;
+            document.getElementById('displayK').textContent = `${k.toFixed(2)} N/m`;
+            document.getElementById('displayX').textContent = `${x.toFixed(3)} m`;
+            document.getElementById('displayEnergy').textContent = `${energy.toFixed(3)} J`;
+        }
+
+        updateInputStates();
+    </script>
+</body>
+</html>
